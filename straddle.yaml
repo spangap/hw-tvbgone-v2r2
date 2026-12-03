@@ -1,0 +1,39 @@
+# hw-tvbgone-v2r2 — board straddle for the TV-B-Gone kit V2 r2 (Cornfield
+# Electronics) carrying an ESP32-C3 SuperMini (ESP32-C3FH4: 4 MB in-package
+# flash, no PSRAM).
+#
+# A plain (non-buildable) board straddle: it describes the board and parks its
+# pins; what the device does belongs to the buildable that adds it with `--with`.
+# Board schematic:
+# https://github.com/maltman23/TV-B-Gone-kit_V2/blob/main/schematic/TV-B-Gone_kit_v2_r2_PCB_schematic.pdf
+schema_version: 1
+name: spangap/hw-tvbgone-v2r2
+prefix: tvbgonehw
+firmware: esp-idf
+version: 0.0.0
+platforms: [idf]
+# The IDF target. Everything else in the build inherits it.
+target: esp32c3
+# TvbGoneBoard::onStart parks the IR LED driver off and sets the receiver and
+# button pins up as inputs, on bare hardware before spangapInit(); onInit
+# publishes sys.board.
+services:
+  - { class: TvbGoneBoard, header: tvbgone_board.h }
+# Board VALUES. A board straddle is non-buildable, so its sdkconfig.defaults
+# would be ignored — everything that describes this hardware lives here.
+kconfig:
+  - CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+  # State floor: /state takes the top 256 KB of the 4 MB chip, app and the
+  # `fixed` image share the 3840 KB below it. Moving the floor relocates /state,
+  # which factory-resets existing devices on their next boot.
+  - CONFIG_SPANGAP_MAX_FIRMWARE_KB=3840
+  # The SuperMini's radio fails to authenticate at full transmit power (auth
+  # and beacon timeouts); capped at 8.5 dBm it joins reliably.
+  - CONFIG_SPANGAP_NET_WIFI_TX_POWER_QDBM=34
+  # The board's pins (this straddle's own Kconfig). Set explicitly so they show
+  # in the build's configuration rather than riding on defaults.
+  - CONFIG_TVBGONE_IR_LED_GPIO=4
+  - CONFIG_TVBGONE_IR_LED_ACTIVE_HIGH=y
+  - CONFIG_TVBGONE_IR_RX_GPIO=3
+  - CONFIG_TVBGONE_BUTTON_S1_GPIO=10
+  - CONFIG_TVBGONE_BUTTON_S2_GPIO=9

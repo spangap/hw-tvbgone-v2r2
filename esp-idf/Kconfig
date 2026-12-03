@@ -1,0 +1,49 @@
+# The board's pins. This straddle DEFINES the symbols and sets their values in
+# its straddle.yaml `kconfig:` block.
+menu "TV-B-Gone V2r2 board"
+
+config TVBGONE_IR_LED_GPIO
+    int "IR LED driver GPIO"
+    range 0 21
+    default 4
+    help
+        Gate of the MOSFET that sinks the four IR LEDs through 1 ohm each.
+        A pulsed high-current output: the LEDs and the MOSFET are rated
+        for short pulses only, so this pin must never be held at its on
+        level. Firmware drives it to the off level before anything else
+        at boot. On the ESP32-C3 GPIO4 is also MTMS (pad JTAG), unused here.
+
+config TVBGONE_IR_LED_ACTIVE_HIGH
+    bool "IR LEDs light when the GPIO is high"
+    default y
+    help
+        Polarity of the IR LED driver. y: an N-channel MOSFET low-side
+        switch, gate pulled down by a resistor, so a high gate lights the
+        LEDs and low is off. n: the LEDs light when the pin is low.
+
+config TVBGONE_IR_RX_GPIO
+    int "IR receiver GPIO"
+    range 0 21
+    default 3
+    help
+        Output of the TSOP38238 IR receiver: active low, idles high on the
+        receiver's own pull-up.
+
+config TVBGONE_BUTTON_S1_GPIO
+    int "Button S1 GPIO"
+    range 0 21
+    default 10
+    help
+        Push button to ground with no external resistor; the internal
+        pull-up is enabled.
+
+config TVBGONE_BUTTON_S2_GPIO
+    int "Button S2 GPIO"
+    range 0 21
+    default 9
+    help
+        Push button to ground. GPIO9 is the ESP32-C3 BOOT strap pin: held
+        down through a reset, the chip starts in the ROM download mode
+        instead of the firmware.
+
+endmenu
